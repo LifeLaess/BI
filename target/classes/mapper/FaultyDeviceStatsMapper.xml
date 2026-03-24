@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.databi.BI.fault.mapper.FaultyDeviceStatsMapper">
+
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS
+    </select>
+
+    <select id="selectByDataLevel" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS
+        <where>
+            <if test="dataLevel != null and dataLevel != ''">
+                AND DATA_LEVEL = #{dataLevel}
+            </if>
+        </where>
+    </select>
+
+    <!-- 最新周/月/年各取故障次数TOP5 -->
+    <select id="selectTop5ByLatestPeriod" resultType="java.util.HashMap">
+        WITH latest_period AS (
+            SELECT DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM
+            FROM (
+                SELECT DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM,
+                    ROW_NUMBER() OVER (PARTITION BY DATA_LEVEL ORDER BY NVL(YEAR_NUM,0) DESC, NVL(MONTH_NUM,0) DESC, NVL(WEEK_NUM,0) DESC) rn
+                FROM (SELECT DISTINCT DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS)
+            ) WHERE rn = 1
+        ),
+        ranked AS (
+            SELECT v.*, ROW_NUMBER() OVER (PARTITION BY v.DATA_LEVEL ORDER BY NVL(v.TOTAL_FAULT_COUNT,0) DESC) rn
+            FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS v
+            INNER JOIN latest_period l ON v.DATA_LEVEL = l.DATA_LEVEL
+                AND NVL(v.YEAR_NUM,0) = NVL(l.YEAR_NUM,0)
+                AND NVL(v.MONTH_NUM,0) = NVL(l.MONTH_NUM,0)
+                AND NVL(v.WEEK_NUM,0) = NVL(l.WEEK_NUM,0)
+        )
+        SELECT * FROM ranked WHERE rn &lt;= 5
+    </select>
+
+    <!-- 按工厂：每个(FACTORY_NAME,DATA_LEVEL)取最新周期故障TOP5，含FACTORY_NAME供前端筛选 -->
+    <select id="selectTop5ByLatestPeriodByFactory" resultType="java.util.HashMap">
+        WITH latest_period AS (
+            SELECT FACTORY_NAME, DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM
+            FROM (
+                SELECT FACTORY_NAME, DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM,
+                    ROW_NUMBER() OVER (PARTITION BY FACTORY_NAME, DATA_LEVEL ORDER BY NVL(YEAR_NUM,0) DESC, NVL(MONTH_NUM,0) DESC, NVL(WEEK_NUM,0) DESC) rn
+                FROM (SELECT DISTINCT FACTORY_NAME, DATA_LEVEL, YEAR_NUM, MONTH_NUM, WEEK_NUM FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS)
+            ) WHERE rn = 1
+        ),
+        ranked AS (
+            SELECT v.*, ROW_NUMBER() OVER (PARTITION BY v.FACTORY_NAME, v.DATA_LEVEL ORDER BY NVL(v.TOTAL_FAULT_COUNT,0) DESC) rn
+            FROM ZUJIAN_REN.V_FAULTY_DEVICE_STATS v
+            INNER JOIN latest_period l ON v.FACTORY_NAME = l.FACTORY_NAME AND v.DATA_LEVEL = l.DATA_LEVEL
+                AND NVL(v.YEAR_NUM,0) = NVL(l.YEAR_NUM,0)
+                AND NVL(v.MONTH_NUM,0) = NVL(l.MONTH_NUM,0)
+                AND NVL(v.WEEK_NUM,0) = NVL(l.WEEK_NUM,0)
+        )
+        SELECT * FROM ranked WHERE rn &lt;= 5
+    </select>
+</mapper>

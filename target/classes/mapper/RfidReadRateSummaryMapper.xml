@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.databi.BI.rfid.mapper.RfidReadRateSummaryMapper">
+
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.RFID_READ_RATE_SUMMARY_VIEW2
+    </select>
+
+    <!-- 按 DATA_LEVEL 过滤：WEEKLY-周, MONTHLY-月, YEARLY-年 -->
+    <select id="selectByDataLevel" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.RFID_READ_RATE_SUMMARY_VIEW2
+        <where>
+            <if test="dataLevel != null and dataLevel != ''">
+                AND DATA_LEVEL = #{dataLevel}
+            </if>
+        </where>
+    </select>
+
+    <!--
+    每个工厂取最新一周、一月、一年的汇总（FACTORY_NAME × DATA_LEVEL 各1条）
+    列：FACTORY_NAME-工厂, READ_RATE-读取率, YEAR_NUM-年, MONTH_NUM-月, WEEK_NUM-周, DATA_LEVEL-WEEKLY/MONTHLY/YEARLY
+    -->
+    <select id="selectLatestByFactory" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY FACTORY_NAME, DATA_LEVEL
+                       ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+                   ) rn
+            FROM ZUJIAN_REN.RFID_READ_RATE_SUMMARY_VIEW2 t
+        ) WHERE rn = 1
+    </select>
+
+    <!-- 上周/上月/上年，用于环比 -->
+    <select id="selectPreviousByFactory" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY FACTORY_NAME, DATA_LEVEL
+                       ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+                   ) rn
+            FROM ZUJIAN_REN.RFID_READ_RATE_SUMMARY_VIEW2 t
+        ) WHERE rn = 2
+    </select>
+</mapper>
