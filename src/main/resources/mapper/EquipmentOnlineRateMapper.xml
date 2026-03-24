@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.databi.BI.equipment.mapper.EquipmentOnlineRateMapper">
+
+    <!-- TP8 - EQUIPMENT_DAILY_SUMMARY_VIEWX, EQUIPMENT_TYPE=在线检测设备 -->
+    <select id="selectAllFromTp8" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEWX
+        WHERE EQUIPMENT_TYPE = '在线检测设备'
+    </select>
+    <select id="selectByDataLevelFromTp8" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEWX
+        WHERE EQUIPMENT_TYPE = '在线检测设备'
+        <if test="dataLevel != null and dataLevel != ''">
+            AND DATA_LEVEL = #{dataLevel}
+        </if>
+    </select>
+    <select id="selectLatestByFactoryFromTp8" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEWX t
+            WHERE t.EQUIPMENT_TYPE = '在线检测设备'
+        ) WHERE rn = 1
+    </select>
+    <select id="selectPreviousByFactoryFromTp8" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEWX t
+            WHERE t.EQUIPMENT_TYPE = '在线检测设备'
+        ) WHERE rn = 2
+    </select>
+
+    <!-- TP9/TP10 - VIEW_ONLINE, EQUIPMENT_TYPE=在线检测设备 -->
+    <select id="selectAllFromTp9Tp10" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.VIEW_ONLINE
+        WHERE EQUIPMENT_TYPE = '在线检测设备'
+    </select>
+    <select id="selectByDataLevelFromTp9Tp10" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.VIEW_ONLINE
+        WHERE EQUIPMENT_TYPE = '在线检测设备'
+        <if test="dataLevel != null and dataLevel != ''">
+            AND DATA_LEVEL = #{dataLevel}
+        </if>
+    </select>
+    <select id="selectLatestByFactoryFromTp9Tp10" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.VIEW_ONLINE t
+            WHERE t.EQUIPMENT_TYPE = '在线检测设备'
+        ) WHERE rn = 1
+    </select>
+    <select id="selectPreviousByFactoryFromTp9Tp10" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.VIEW_ONLINE t
+            WHERE t.EQUIPMENT_TYPE = '在线检测设备'
+        ) WHERE rn = 2
+    </select>
+
+    <!-- TM5/TM6 - EQUIP_AVAIL_SUMMARY_VWX2, EQUIPMENT_TYPE=自动化制程主设备 -->
+    <select id="selectAllFromTm5Tm6" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIP_AVAIL_SUMMARY_VWX2
+        WHERE EQUIPMENT_TYPE = '自动化制程主设备'
+    </select>
+    <select id="selectByDataLevelFromTm5Tm6" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIP_AVAIL_SUMMARY_VWX2
+        WHERE EQUIPMENT_TYPE = '自动化制程主设备'
+        <if test="dataLevel != null and dataLevel != ''">
+            AND DATA_LEVEL = #{dataLevel}
+        </if>
+    </select>
+    <select id="selectLatestByFactoryFromTm5Tm6" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIP_AVAIL_SUMMARY_VWX2 t
+            WHERE t.EQUIPMENT_TYPE = '自动化制程主设备'
+        ) WHERE rn = 1
+    </select>
+    <select id="selectPreviousByFactoryFromTm5Tm6" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIP_AVAIL_SUMMARY_VWX2 t
+            WHERE t.EQUIPMENT_TYPE = '自动化制程主设备'
+        ) WHERE rn = 2
+    </select>
+
+    <!-- 新增接口：EQUIPMENT_DAILY_SUMMARY_VIEW -->
+    <select id="selectAllFromDailySummaryView" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEW
+    </select>
+    <select id="selectByDataLevelFromDailySummaryView" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEW
+        <where>
+            <if test="dataLevel != null and dataLevel != ''">
+                AND DATA_LEVEL = #{dataLevel}
+            </if>
+        </where>
+    </select>
+    <select id="selectLatestByFactoryFromDailySummaryView" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEW t
+        ) WHERE rn = 1
+    </select>
+    <select id="selectPreviousByFactoryFromDailySummaryView" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_DAILY_SUMMARY_VIEW t
+        ) WHERE rn = 2
+    </select>
+
+    <!-- 新增接口：EQUIPMENT_VIEW3 -->
+    <select id="selectAllFromEquipmentView3" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_VIEW3
+    </select>
+    <select id="selectByDataLevelFromEquipmentView3" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.EQUIPMENT_VIEW3
+        <where>
+            <if test="dataLevel != null and dataLevel != ''">
+                AND DATA_LEVEL = #{dataLevel}
+            </if>
+        </where>
+    </select>
+    <select id="selectLatestByFactoryFromEquipmentView3" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_VIEW3 t
+        ) WHERE rn = 1
+    </select>
+    <select id="selectPreviousByFactoryFromEquipmentView3" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.EQUIPMENT_VIEW3 t
+        ) WHERE rn = 2
+    </select>
+</mapper>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.databi.BI.accuracy.mapper.ProcessAccuracyRateMapper">
+
+    <!-- 追溯准确率，视图 PROCESS_THROUGHPUT_VIEW2，主字段 AVG_ACCURACY_RATE -->
+    <select id="selectAll" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.PROCESS_THROUGHPUT_VIEW2
+    </select>
+
+    <select id="selectByDataLevel" resultType="java.util.HashMap">
+        SELECT * FROM ZUJIAN_REN.PROCESS_THROUGHPUT_VIEW2
+        <where>
+            <if test="dataLevel != null and dataLevel != ''">
+                AND DATA_LEVEL = #{dataLevel}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectLatestByFactory" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.PROCESS_THROUGHPUT_VIEW2 t
+        ) WHERE rn = 1
+    </select>
+
+    <!-- 上周/上月/上年，用于环比比较 -->
+    <select id="selectPreviousByFactory" resultType="java.util.HashMap">
+        SELECT * FROM (
+            SELECT t.*, ROW_NUMBER() OVER (
+                PARTITION BY FACTORY_NAME, DATA_LEVEL
+                ORDER BY NVL(YEAR_NUM, 0) DESC, NVL(MONTH_NUM, 0) DESC, NVL(WEEK_NUM, 0) DESC
+            ) rn
+            FROM ZUJIAN_REN.PROCESS_THROUGHPUT_VIEW2 t
+        ) WHERE rn = 2
+    </select>
+</mapper>
